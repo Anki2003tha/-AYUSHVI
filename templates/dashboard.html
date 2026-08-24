@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Ayushvi{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    <div class="dashboard-head">
+        <h1>Welcome back, {{ session.username }} 🌿</h1>
+        <p>Your Ayurvedic wellness and plant-health snapshot, all in one view.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>📊 Total Entries</h3>
+            <p class="value" id="moodCount">0</p>
+            <p class="mb-0">Mood entries tracked</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>💚 Average Mood</h3>
+            <p class="value" id="avgMood">--</p>
+            <p class="mb-0">Out of 10</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>🔥 Current Streak</h3>
+            <p class="value" id="streak">0</p>
+            <p class="mb-0">Days tracking</p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 style="font-family: 'Outfit', sans-serif; text-transform: uppercase; letter-spacing: .09em; font-size: 0.8rem; margin-top: 0;">⚡ Quick Actions</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem;">
+            <a href="{{ url_for('mood_tracker.mood_tracker') }}" class="btn btn-primary" style="text-align: center;">📝 Track My Mood</a>
+            <a href="{{ url_for('plant_scanner.scanner') }}" class="btn btn-secondary" style="text-align: center;">📸 Scan Plant</a>
+        </div>
+    </div>
+
+    <div class="dashboard-panels" style="margin-bottom: 1.5rem;">
+        <div class="card">
+            <h2 style="color: var(--primary); margin-top: 0;">📋 Recent Mood Entries</h2>
+            <div id="moodList" style="max-height: 350px; overflow-y: auto;">
+                <p style="text-align: center; color: var(--text-secondary); padding: 2rem 0; margin: 0;">Loading entries...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="color: var(--secondary); margin-top: 0;">📈 Mood Distribution</h2>
+            <div id="statsContent" style="padding: 1rem 0;">
+                <p style="text-align: center; color: var(--text-secondary);">Analyzing your moods...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="color: var(--primary); margin-top: 0;">📊 Mood Trend Chart</h2>
+        <canvas id="moodChart" style="max-height: 350px;"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+async function loadMoods() {
+    try {
+        const response = await fetch('{{ url_for("mood_tracker.get_moods") }}');
+        const data = await response.json();
+        
+        if (data.moods && data.moods.length > 0) {
+            // Update statistics
+            document.getElementById('moodCount').textContent = data.moods.length;
+            
+            const avgMood = (data.moods.reduce((sum, m) => sum + m.score, 0) / data.moods.length).toFixed(1);
+            document.getElementById('avgMood').textContent = avgMood;
+            
+            // Calculate streak (consecutive days with entries)
+            const today = new Date();
+            let streak = 0;
+            for (let i = 0; i < 365; i++) {
+                const checkDate = new Date(today);
+                checkDate.setDate(checkDate.getDate() - i);
+                const checkDateStr = checkDate.toDateString();
+                if (data.moods.some(m => new Date(m.timestamp).toDateString() === checkDateStr)) {
+                    streak++;
+                } else if (i > 0) break;
+            }
+            document.getElementById('streak').textContent = streak;
+            
+            // Display mood list
+            const moodList = document.getElementById('moodList');
+            const recentMoods = data.moods.slice(0, 10);
+            moodList.innerHTML = recentMoods.map(mood => {
+                const date = new Date(mood.timestamp);
+                const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                const moodEmoji = mood.score >= 7 ? '😊' : mood.score >= 4 ? '😐' : '😔';
+                const moodColor = mood.score >= 7 ? 'var(--primary)' : mood.score >= 4 ? '#f59e0b' : '#ef4444';
+                return `
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.5rem;">${moodEmoji}</span>
+                            <div>
+                                <p style="margin: 0; font-weight: 600; color: var(--text-primary);">Score: <span style="color: ${moodColor};">${mood.score}/10</span></p>
+                                <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-secondary);">${dateStr}</p>
+                            </div>
+                        </div>
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">${timeStr}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // Stats Analysis
+            const excellent = data.moods.filter(m => m.score >= 8).length;
+            const good = data.moods.filter(m => m.score >= 6 && m.score < 8).length;
+            const neutral = data.moods.filter(m => m.score >= 4 && m.score < 6).length;
+            const poor = data.moods.filter(m => m.score < 4).length;
+            
+            const statsContent = document.getElementById('statsContent');
+            statsContent.innerHTML = `
+                <div style="space-y: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                        <div style="width: 60px; font-weight: 600; color: var(--primary);">Excellent</div>
+                        <div style="flex: 1; height: 8px; background: linear-gradient(to right, var(--primary) ${excellent}, var(--border-color) ${excellent}%); border-radius: 4px;"></div>
+                        <span style="width: 40px; text-align: right; color: var(--text-secondary);">${excellent}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                        <div style="width: 60px; font-weight: 600; color: #10b981;">Good</div>
+                        <div style="flex: 1; height: 8px; background: linear-gradient(to right, #10b981 ${good}, var(--border-color) ${good}%); border-radius: 4px;"></div>
+                        <span style="width: 40px; text-align: right; color: var(--text-secondary);">${good}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                        <div style="width: 60px; font-weight: 600; color: #f59e0b;">Neutral</div>
+                        <div style="flex: 1; height: 8px; background: linear-gradient(to right, #f59e0b ${neutral}, var(--border-color) ${neutral}%); border-radius: 4px;"></div>
+                        <span style="width: 40px; text-align: right; color: var(--text-secondary);">${neutral}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0;">
+                        <div style="width: 60px; font-weight: 600; color: #ef4444;">Poor</div>
+                        <div style="flex: 1; height: 8px; background: linear-gradient(to right, #ef4444 ${poor}, var(--border-color) ${poor}%); border-radius: 4px;"></div>
+                        <span style="width: 40px; text-align: right; color: var(--text-secondary);">${poor}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Create chart
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            const moodDates = data.moods.slice().reverse().map(m => new Date(m.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            const moodScores = data.moods.slice().reverse().map(m => m.score);
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: moodDates,
+                    datasets: [{
+                        label: 'Mood Score',
+                        data: moodScores,
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: 'var(--primary)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { 
+                                font: { size: 12, weight: '600' },
+                                color: 'var(--text-primary)',
+                                padding: 15
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            beginAtZero: true,
+                            ticks: { color: 'var(--text-secondary)', font: { size: 12 } },
+                            grid: { color: 'var(--border-color)' }
+                        },
+                        x: {
+                            ticks: { color: 'var(--text-secondary)', font: { size: 12 } },
+                            grid: { color: 'var(--border-color)' }
+                        }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('moodList').innerHTML = '<p style="padding: 2rem; text-align: center; color: var(--text-secondary);">No mood entries yet.<br><a href="{{ url_for("mood_tracker.mood_tracker") }}" style="color: var(--primary); font-weight: 600;">Start tracking now!</a></p>';
+        }
+    } catch (error) {
+        console.error('Error loading moods:', error);
+    }
+}
+
+// Load moods on page load
+loadMoods();
+</script>
+{% endblock %}

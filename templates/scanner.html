@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Plant Scanner - Ayushvi{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 3rem auto; padding: 0 1rem;">
+    <!-- Page Header -->
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">📸 Plant Scanner</h1>
+        <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">Upload a clear image to identify plants instantly and get personalized care information</p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="margin: 2rem 0;">
+            <div id="uploadArea" class="upload-area">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📁</div>
+                <p style="font-size: 1.1rem; font-weight: 600; margin: 0.5rem 0;">Click to upload or drag and drop</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">PNG, JPG, GIF up to 10MB</p>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            </div>
+            
+            <div id="previewArea" style="display: none; margin: 2rem 0; text-align: center;">
+                <img id="preview" src="" style="max-width: 100%; max-height: 500px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+                <button id="clearBtn" class="btn btn-outline" style="margin-top: 1.5rem;">↶ Clear & Upload Another</button>
+            </div>
+        </div>
+        
+        <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+        <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+        
+        <button id="scanBtn" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; display: none; font-weight: 600;">🔍 Scan & Identify Plant</button>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsArea" style="display: none;">
+        <div class="card">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="color: var(--primary); margin: 0 0 0.5rem 0;">✨ Plant Identified</h2>
+                <p style="color: var(--text-secondary); margin: 0;">Tap on other suggestions to view more details</p>
+            </div>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <!-- Plant Database Info -->
+    <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);">
+        <h3 style="color: var(--primary); margin-bottom: 1.5rem; font-size: 1.4rem;">🌿 Popular Plants in Our Database</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <div class="feature-card" style="text-align: center; padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); transition: all 0.3s;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🌱</div>
+                <h4 style="margin: 0.5rem 0; color: var(--text-primary);">Neem</h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Medicinal properties</p>
+            </div>
+            <div class="feature-card" style="text-align: center; padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); transition: all 0.3s;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🌿</div>
+                <h4 style="margin: 0.5rem 0; color: var(--text-primary);">Tulsi</h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Holy Basil</p>
+            </div>
+            <div class="feature-card" style="text-align: center; padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); transition: all 0.3s;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🍃</div>
+                <h4 style="margin: 0.5rem 0; color: var(--text-primary);">Mint</h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Fresh aroma</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.upload-area {
+    border: 3px dashed var(--primary);
+    border-radius: var(--radius-lg);
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.02) 0%, transparent 100%);
+}
+
+.upload-area:hover {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, transparent 100%);
+    border-color: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.upload-area.dragover {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, transparent 100%);
+    border-color: var(--primary-dark);
+    box-shadow: var(--shadow-md);
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+</style>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const imageInput = document.getElementById('imageInput');
+const previewArea = document.getElementById('previewArea');
+const preview = document.getElementById('preview');
+const scanBtn = document.getElementById('scanBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+// Click to upload
+uploadArea.addEventListener('click', () => imageInput.click());
+
+// Drag and drop
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        imageInput.files = files;
+        handleImageSelect();
+    }
+});
+
+// File input change
+imageInput.addEventListener('change', handleImageSelect);
+
+function handleImageSelect() {
+    const file = imageInput.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            uploadArea.style.display = 'none';
+            previewArea.style.display = 'block';
+            scanBtn.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+clearBtn.addEventListener('click', () => {
+    imageInput.value = '';
+    previewArea.style.display = 'none';
+    uploadArea.style.display = 'block';
+    scanBtn.style.display = 'none';
+    document.getElementById('resultsArea').style.display = 'none';
+});
+
+scanBtn.addEventListener('click', async () => {
+    document.getElementById('errorMessage').style.display = 'none';
+    scanBtn.innerHTML = '🔄 Scanning...';
+    scanBtn.disabled = true;
+    
+    try {
+        const file = imageInput.files[0];
+        const formData = new FormData();
+        formData.append('image', file);
+        
+        const response = await fetch('{{ url_for("plant_scanner.identify_plant") }}', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json'
+            },
+            body: formData
+        });
+
+        const contentType = response.headers.get('content-type') || '';
+        let data = null;
+
+        if (contentType.includes('application/json')) {
+            data = await response.json();
+        } else {
+            const text = await response.text();
+            throw new Error(`Unexpected response format (${response.status}). Please login and try again.`);
+        }
+
+        if (response.ok) {
+            displayResults(data);
+        } else if (response.status === 401) {
+            document.getElementById('errorMessage').textContent = 'Please login first to use the plant scanner API.';
+            document.getElementById('errorMessage').style.display = 'block';
+        } else {
+            document.getElementById('errorMessage').textContent = data.error || 'Error scanning image';
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+    } catch (error) {
+        document.getElementById('errorMessage').textContent = 'Network error: ' + error.message;
+        document.getElementById('errorMessage').style.display = 'block';
+    } finally {
+        scanBtn.innerHTML = '🔍 Scan & Identify Plant';
+        scanBtn.disabled = false;
+    }
+});
+
+function displayResults(data) {
+    document.getElementById('resultsArea').style.display = 'block';
+    
+    const info = data.info || {};
+    const confidenceNote = data.note || '';
+    const ayurveda = info.ayurvedic_uses || [];
+    const remedies = info.home_remedies || [];
+    const candidates = data.candidates || [];
+    const candidateInfo = data.candidate_info || {};
+
+    // Helper to render a chosen candidate block
+    function renderCandidate(name, confidenceValue) {
+        const pInfo = candidateInfo[name] || info;
+        const ayu = pInfo.ayurvedic_uses || ayurveda;
+        const rem = pInfo.home_remedies || remedies;
+        document.getElementById('resultsContent').innerHTML = `
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 2rem;">${name}</h2>
+                <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 0.5rem;">${pInfo.scientific_name || 'Scientific name unknown'}</p>
+                <p style="color: var(--text-secondary); margin: 0;">Family: <strong style="color: var(--text-primary);">${pInfo.family || 'Unknown'}</strong></p>
+                <div style="display: inline-block; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 0.5rem 1rem; border-radius: var(--radius-md); margin-top: 1rem; font-weight: 600;">
+                    Confidence: ${Math.round(confidenceValue)}%
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;">
+                <div class="result-section">
+                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">💧 Care Tips</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        ${(pInfo.care_tips || ['Water regularly', 'Provide sunlight', 'Use well-draining soil']).map(tip => `<li style="padding: 0.75rem; border-bottom: 1px solid var(--border-color); color: var(--text-primary);">✓ ${tip}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="result-section">
+                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">✨ Benefits</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        ${(pInfo.benefits || ['Improves air quality', 'Reduces stress', 'Adds natural beauty']).map(benefit => `<li style="padding: 0.75rem; border-bottom: 1px solid var(--border-color); color: var(--text-primary);">🌟 ${benefit}</li>`).join('')}
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%); padding: 1.5rem; border-radius: var(--radius-lg); margin-top: 1.5rem; border-left: 4px solid var(--primary);">
+                <h4 style="color: var(--primary); margin-bottom: 0.5rem; margin-top: 0;">📖 Uses & Applications</h4>
+                <p style="margin: 0; color: var(--text-primary);">${(pInfo.uses || ['Decoration', 'Air purification']).join(' • ')}</p>
+            </div>
+    
+            <div style="background: linear-gradient(135deg, rgba(234, 88, 12, 0.1) 0%, rgba(234, 88, 12, 0.05) 100%); padding: 1.5rem; border-radius: var(--radius-lg); margin-top: 1.5rem; border-left: 4px solid #ea580c;">
+                <h4 style="color: #ea580c; margin-bottom: 0.5rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">🧘 Ayurvedic Uses</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    ${(ayu.length ? ayu : ['Add leaves/flowers to warm water for calming aroma', 'Use only after confirming plant identity']).map(item => `<li style="padding: 0.5rem 0; color: var(--text-primary);">• ${item}</li>`).join('')}
+                </ul>
+            </div>
+    
+            <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%); padding: 1.5rem; border-radius: var(--radius-lg); margin-top: 1.5rem; border-left: 4px solid #2563eb;">
+                <h4 style="color: #2563eb; margin-bottom: 0.5rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">🏠 Home Remedies</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    ${(rem.length ? rem : ['Try simple kitchen herbs for teas', 'Consult a professional for medical concerns']).map(item => `<li style="padding: 0.5rem 0; color: var(--text-primary);">• ${item}</li>`).join('')}
+                </ul>
+                <p style="margin-top: 1rem; margin-bottom: 0; color: var(--text-secondary); font-size: 0.9rem; padding-top: 1rem; border-top: 1px solid rgba(37, 99, 235, 0.2);">⚠️ <strong>Reminder:</strong> Home remedies are supportive; consult a doctor for any serious symptoms.</p>
+            </div>
+        `;
+    }
+
+    function attachPicker() {
+        const candidateList = candidates.map(c => `
+            <button class="btn btn-outline" style="margin: 0.25rem; font-size: 0.9rem;" data-name="${c.name}" data-conf="${c.confidence}">
+                ${c.name} (${c.confidence}%)
+            </button>
+        `).join('');
+
+        if (candidates.length > 1) {
+            const picker = document.createElement('div');
+            picker.style.marginTop = '2rem';
+            picker.innerHTML = `
+                <div style="margin-top: 1.5rem; padding: 1rem; border: 2px dashed var(--primary); border-radius: var(--radius-lg); background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, transparent 100%);">
+                    <p style="margin: 0 0 0.75rem; color: var(--text-primary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">👉 Other possibilities (tap to view):</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">${candidateList}</div>
+                </div>
+            `;
+            document.getElementById('resultsContent').appendChild(picker);
+            picker.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const name = btn.dataset.name;
+                    const conf = parseFloat(btn.dataset.conf);
+                    renderCandidate(name, conf);
+                    attachPicker();
+                    document.getElementById('resultsContent').scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        }
+    }
+
+    // Render initial (top) candidate and picker
+    renderCandidate(data.plant_name, data.confidence);
+    attachPicker();
+    window.scrollTo({ top: document.getElementById('resultsArea').offsetTop - 100, behavior: 'smooth' });
+}
+</script>
+{% endblock %}

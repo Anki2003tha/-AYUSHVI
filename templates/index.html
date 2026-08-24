@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Ayushvi{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">Ayurvedic Intelligence Platform</span>
+        <h1>Bring Ancient Plant Wisdom Into Everyday Wellness</h1>
+        <p>AYUSHVI blends AI plant recognition, Ayurvedic guidance, and mood journaling into one elegant wellness workflow.</p>
+        {% if not session.get('user_id') %}
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Start Your Journey</a>
+        {% else %}
+        <a href="{{ url_for('plant_scanner.scanner') }}" class="btn btn-primary btn-lg">Scan a Plant</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="section section-muted">
+    <div class="container">
+        <div class="section-title">
+            <h2>Why AYUSHVI Feels Different</h2>
+            <p>A Waxico-inspired premium interface, tailored to Ayurveda and mindful self-care.</p>
+        </div>
+        
+        <div class="row">
+            <div class="feature-panel">
+                <div class="feature-icon">📸</div>
+                <h3>Instant Plant Insight</h3>
+                <p>Upload leaf or flower photos and receive botanical details, care tips, and confidence scoring in seconds.</p>
+            </div>
+            
+            <div class="feature-panel">
+                <div class="feature-icon">💚</div>
+                <h3>Mind + Mood Tracker</h3>
+                <p>Log daily mood patterns and correlate emotional well-being with your plant care habits over time.</p>
+            </div>
+            
+            <div class="feature-panel">
+                <div class="feature-icon">🌱</div>
+                <h3>Ayurvedic Knowledge Base</h3>
+                <p>Explore medicinal uses, home-remedy context, and safe practical guidance inspired by traditional wisdom.</p>
+            </div>
+        </div>
+
+        <div class="row" style="margin-top: 3rem;">
+            <div class="feature-panel">
+                <div class="feature-icon">📊</div>
+                <h3>Clear Visual Analytics</h3>
+                <p>Track streaks, trends, and emotional patterns through clean dashboards designed for quick decisions.</p>
+            </div>
+            
+            <div class="feature-panel">
+                <div class="feature-icon">🏥</div>
+                <h3>Personalized Wellness Tips</h3>
+                <p>Get context-aware suggestions for breathwork, sleep, hydration, and gentle Ayurvedic routines.</p>
+            </div>
+            
+            <div class="feature-panel">
+                <div class="feature-icon">🔐</div>
+                <h3>Trust by Design</h3>
+                <p>Your logs and entries stay protected with robust session security and private user workflows.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <div class="container">
+        <div class="split-cta">
+            <h2>Rooted in Tradition. Built for Today.</h2>
+            <p>Move from guesswork to guided care with an experience that feels premium, calm, and deeply Ayurvedic.</p>
+            {% if not session.get('user_id') %}
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-light btn-lg">Create Free Account</a>
+            {% else %}
+            <a href="{{ url_for('mood_tracker.dashboard') }}" class="btn btn-light btn-lg">Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

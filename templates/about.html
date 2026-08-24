@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}About - Ayushvi{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: 4rem 2rem; text-align: center; color: white;">
+    <h1 style="font-size: 2.8rem; margin-bottom: 0.5rem; margin-top: 0;">About Ayushvi</h1>
+    <p style="font-size: 1.2rem; margin: 0; font-weight: 300;">Connecting you with nature's healing power</p>
+</div>
+
+<div class="container" style="margin: 3rem auto; max-width: 1000px; padding: 0 1rem;">
+    <!-- Mission & Vision -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 4rem;">
+        <div class="card">
+            <h3 style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem; margin-top: 0;">🎯 Our Mission</h3>
+            <p style="color: var(--text-primary); line-height: 1.7;">
+                Ayushvi is dedicated to bridging the gap between traditional plant wisdom and modern technology. We believe that understanding and caring for plants can lead to a healthier, happier life.
+            </p>
+        </div>
+        
+        <div class="card">
+            <h3 style="color: var(--secondary); display: flex; align-items: center; gap: 0.5rem; margin-top: 0;">✨ Our Vision</h3>
+            <p style="color: var(--text-primary); line-height: 1.7;">
+                To create a world where everyone can easily identify plants, understand their benefits, and track their personal wellness journey through the healing power of nature.
+            </p>
+        </div>
+    </div>
+
+    <!-- Why Ayushvi Section -->
+    <div style="margin: 4rem 0;">
+        <h2 style="text-align: center; font-size: 2rem; margin-bottom: 2.5rem; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Why Choose Ayushvi?</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-top: 2rem;">
+            <div class="card" style="text-align: center; border-top: 4px solid var(--primary);">
+                <h4 style="color: var(--primary); font-size: 1.3rem; margin-bottom: 1rem;">🌍 Inclusive</h4>
+                <p style="color: var(--text-secondary);">Comprehensive database covering medicinal, ornamental, and common houseplants from around the world.</p>
+            </div>
+            
+            <div class="card" style="text-align: center; border-top: 4px solid var(--secondary);">
+                <h4 style="color: var(--secondary); font-size: 1.3rem; margin-bottom: 1rem;">🔬 Accurate</h4>
+                <p style="color: var(--text-secondary);">Advanced AI and machine learning for precise plant identification with detailed scientific information.</p>
+            </div>
+            
+            <div class="card" style="text-align: center; border-top: 4px solid var(--accent);">
+                <h4 style="color: var(--accent); font-size: 1.3rem; margin-bottom: 1rem;">💚 Holistic</h4>
+                <p style="color: var(--text-secondary);">Combines plant tracking with mood monitoring to understand the connection between nature and wellness.</p>
+            </div>
+
+            <div class="card" style="text-align: center; border-top: 4px solid #f59e0b;">
+                <h4 style="color: #f59e0b; font-size: 1.3rem; margin-bottom: 1rem;">🎓 Educational</h4>
+                <p style="color: var(--text-secondary);">Detailed care guides, health benefits, and scientific information for continuous learning.</p>
+            </div>
+            
+            <div class="card" style="text-align: center; border-top: 4px solid #3b82f6;">
+                <h4 style="color: #3b82f6; font-size: 1.3rem; margin-bottom: 1rem;">📱 User-Friendly</h4>
+                <p style="color: var(--text-secondary);">Designed with simplicity in mind, making plant identification and tracking enjoyable for everyone.</p>
+            </div>
+            
+            <div class="card" style="text-align: center; border-top: 4px solid #8b5cf6;">
+                <h4 style="color: #8b5cf6; font-size: 1.3rem; margin-bottom: 1rem;">🔒 Secure</h4>
+                <p style="color: var(--text-secondary);">Your data privacy is our priority with secure cloud storage and encryption.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Features Section -->
+    <div style="margin: 4rem 0; background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%); padding: 3rem 2rem; border-radius: var(--radius-xl);">
+        <h2 style="text-align: center; font-size: 2rem; margin-top: 0; margin-bottom: 2.5rem; color: var(--text-primary);">✨ Key Features</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+            <div style="padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 2px solid var(--border-color);">
+                <h4 style="color: var(--primary); font-size: 1.2rem; margin: 0 0 0.75rem 0;">📸 AI Plant Scanner</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Take a photo and instantly identify plants with high accuracy using computer vision.</p>
+            </div>
+            
+            <div style="padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 2px solid var(--border-color);">
+                <h4 style="color: var(--secondary); font-size: 1.2rem; margin: 0 0 0.75rem 0;">💚 Mood Tracker</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Track emotional well-being daily and visualize how plants impact mental health.</p>
+            </div>
+            
+            <div style="padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 2px solid var(--border-color);">
+                <h4 style="color: var(--accent); font-size: 1.2rem; margin: 0 0 0.75rem 0;">📚 Plant Database</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Access detailed information on thousands of plants with care guides and benefits.</p>
+            </div>
+            
+            <div style="padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 2px solid var(--border-color);">
+                <h4 style="color: #f59e0b; font-size: 1.2rem; margin: 0 0 0.75rem 0;">📊 Analytics Dashboard</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Visualize your plant collection and mood trends with beautiful charts.</p>
+            </div>
+            
+            <div style="padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 2px solid var(--border-color);">
+                <h4 style="color: #3b82f6; font-size: 1.2rem; margin: 0 0 0.75rem 0;">🏥 Wellness Insights</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Get personalized recommendations based on your plant collection and mood patterns.</p>
+            </div>
+            
+            <div style="padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 2px solid var(--border-color);">
+                <h4 style="color: #8b5cf6; font-size: 1.2rem; margin: 0 0 0.75rem 0;">🌐 Community</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Share your plant journey, tips, and experiences with plant lovers worldwide.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Science Section -->
+    <div style="margin: 4rem 0; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(34, 197, 94, 0.1) 100%); padding: 2.5rem; border-radius: var(--radius-xl); border-left: 4px solid var(--primary);">
+        <h2 style="text-align: center; font-size: 2rem; margin-top: 0; color: var(--text-primary); margin-bottom: 1.5rem;">🔬 The Science Behind It</h2>
+        
+        <p style="line-height: 1.8; color: var(--text-primary); margin-bottom: 1.5rem; font-size: 1.05rem;">
+            Research has shown that plants have significant positive effects on human well-being. Studies reveal that:
+        </p>
+        <ul style="list-style: none; padding: 0; margin: 0; color: var(--text-primary);">
+            <li style="padding: 0.75rem 0; padding-left: 2rem; position: relative;">
+                <span style="position: absolute; left: 0; color: var(--primary); font-weight: 600;">✓</span>
+                Plants can reduce stress and anxiety by up to 37%
+            </li>
+            <li style="padding: 0.75rem 0; padding-left: 2rem; position: relative;">
+                <span style="position: absolute; left: 0; color: var(--primary); font-weight: 600;">✓</span>
+                Indoor plants improve air quality by removing toxins
+            </li>
+            <li style="padding: 0.75rem 0; padding-left: 2rem; position: relative;">
+                <span style="position: absolute; left: 0; color: var(--primary); font-weight: 600;">✓</span>
+                Caring for plants boosts self-esteem and purpose
+            </li>
+            <li style="padding: 0.75rem 0; padding-left: 2rem; position: relative;">
+                <span style="position: absolute; left: 0; color: var(--primary); font-weight: 600;">✓</span>
+                Green spaces increase focus and productivity by 20-25%
+            </li>
+            <li style="padding: 0.75rem 0; padding-left: 2rem; position: relative;">
+                <span style="position: absolute; left: 0; color: var(--primary); font-weight: 600;">✓</span>
+                Medicinal plants have been used for thousands of years with proven health benefits
+            </li>
+        </ul>
+    </div>
+
+    <!-- Contact Section -->
+    <div style="margin: 4rem 0; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: 3rem 2rem; border-radius: var(--radius-xl); text-align: center; color: white; box-shadow: var(--shadow-lg);">
+        <h2 style="font-size: 1.8rem; margin-top: 0; margin-bottom: 0.5rem;">Have Questions or Feedback?</h2>
+        <p style="font-size: 1.05rem; margin: 0.5rem 0 1.5rem 0; opacity: 0.95;">We'd love to hear from you!</p>
+        <a href="mailto:hello@ayushvi.com" class="btn btn-light" style="color: var(--primary); font-weight: 600;">📧 Contact Us</a>
+    </div>
+</div>
+{% endblock %}

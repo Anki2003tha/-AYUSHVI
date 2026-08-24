@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block title %}Mood Tracker - Ayushvi{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px; margin: 3rem auto; padding: 0 1rem;">
+    <!-- Page Header -->
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">How are you feeling today? 💭</h1>
+        <p style="color: var(--text-secondary); font-size: 1.1rem;">Track your mood and receive personalized Ayurvedic wellness tips</p>
+    </div>
+
+    <!-- Mood Entry Card -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <form id="moodForm">
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="text-align: center; display: block; font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);">Select your mood</label>
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; margin: 2rem 0;">
+                    <button type="button" class="mood-btn" data-mood="1" style="font-size: 2.5rem; padding: 1rem 0.5rem; border: 2px solid var(--border-color); border-radius: var(--radius-lg); background: var(--card-bg); cursor: pointer; transition: all 0.3s;">😔<br><small style="font-size: 0.8rem; margin-top: 0.25rem; display: block; color: var(--text-secondary);">1</small></button>
+                    <button type="button" class="mood-btn" data-mood="2" style="font-size: 2.5rem; padding: 1rem 0.5rem; border: 2px solid var(--border-color); border-radius: var(--radius-lg); background: var(--card-bg); cursor: pointer; transition: all 0.3s;">😕<br><small style="font-size: 0.8rem; margin-top: 0.25rem; display: block; color: var(--text-secondary);">2</small></button>
+                    <button type="button" class="mood-btn" data-mood="5" style="font-size: 2.5rem; padding: 1rem 0.5rem; border: 2px solid var(--border-color); border-radius: var(--radius-lg); background: var(--card-bg); cursor: pointer; transition: all 0.3s;">😐<br><small style="font-size: 0.8rem; margin-top: 0.25rem; display: block; color: var(--text-secondary);">5</small></button>
+                    <button type="button" class="mood-btn" data-mood="8" style="font-size: 2.5rem; padding: 1rem 0.5rem; border: 2px solid var(--border-color); border-radius: var(--radius-lg); background: var(--card-bg); cursor: pointer; transition: all 0.3s;">😊<br><small style="font-size: 0.8rem; margin-top: 0.25rem; display: block; color: var(--text-secondary);">8</small></button>
+                    <button type="button" class="mood-btn" data-mood="10" style="font-size: 2.5rem; padding: 1rem 0.5rem; border: 2px solid var(--border-color); border-radius: var(--radius-lg); background: var(--card-bg); cursor: pointer; transition: all 0.3s;">😄<br><small style="font-size: 0.8rem; margin-top: 0.25rem; display: block; color: var(--text-secondary);">10</small></button>
+                </div>
+                <div style="text-align: center; margin: 2rem 0;">
+                    <input type="range" id="moodSlider" min="1" max="10" value="5" style="width: 100%; height: 6px; background: linear-gradient(to right, #ef4444 0%, #f97316 25%, #eab308 50%, #84cc16 75%, #10b981 100%); border-radius: 5px; cursor: pointer; -webkit-appearance: none; appearance: none;">
+                    <style>
+                        #moodSlider::-webkit-slider-thumb {
+                            -webkit-appearance: none;
+                            appearance: none;
+                            width: 24px;
+                            height: 24px;
+                            border-radius: 50%;
+                            background: var(--primary);
+                            cursor: pointer;
+                            box-shadow: var(--shadow-md);
+                        }
+                        #moodSlider::-moz-range-thumb {
+                            width: 24px;
+                            height: 24px;
+                            border-radius: 50%;
+                            background: var(--primary);
+                            cursor: pointer;
+                            box-shadow: var(--shadow-md);
+                            border: none;
+                        }
+                    </style>
+                    <p style="margin-top: 1rem; font-size: 1.2rem; font-weight: 600; color: var(--primary);">Score: <span id="moodScore">5</span><span style="color: var(--text-secondary);">/10</span></p>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="note" style="font-weight: 600; color: var(--text-primary);">What's affecting your mood? (optional)</label>
+                <textarea id="note" name="note" placeholder="e.g., Spent time with plants today, feeling calm..." style="resize: vertical; min-height: 100px;"></textarea>
+            </div>
+            
+            <div id="successMessage" class="alert alert-success" style="display: none; margin-top: 1rem;">✓ Your mood has been recorded! Keep tracking for insights.</div>
+            <div id="errorMessage" class="alert alert-error" style="display: none; margin-top: 1rem;"></div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; font-weight: 600; margin-top: 1.5rem;">💾 Save Mood Entry</button>
+        </form>
+    </div>
+
+    <!-- Today's History -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h3 style="color: var(--primary); margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">📊 Today's Mood History</h3>
+        <div id="todayMoods" style="max-height: 300px; overflow-y: auto;">
+            <p style="text-align: center; color: var(--text-secondary); padding: 2rem 0; margin: 0;">No moods recorded yet today</p>
+        </div>
+    </div>
+
+    <!-- AI Coach Card -->
+    <div class="card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+            <div>
+                <h3 style="margin: 0; color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">🤖 AI Mood Coach</h3>
+                <p style="margin: 0.5rem 0 0; color: var(--text-secondary); font-size: 0.95rem;">Answer quick questions, get a mood read + Ayurvedic tips.</p>
+            </div>
+            <button id="coachStart" class="btn btn-secondary" style="white-space: nowrap; font-weight: 600;">Start Chat</button>
+        </div>
+
+        <div id="coachArea" style="margin-top: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-lg); padding: 1rem; max-height: 400px; overflow-y: auto; background: var(--card-bg);">
+            <p style="text-align: center; color: var(--text-secondary); padding: 2rem 0; margin: 0;">Tap "Start Chat" to begin your mood conversation</p>
+        </div>
+    </div>
+</div>
+
+<style>
+.mood-btn {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mood-btn:hover {
+    transform: scale(1.15);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+}
+
+.mood-btn.selected {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border-color: var(--primary-dark);
+    box-shadow: var(--shadow-lg);
+    transform: scale(1.1);
+}
+
+#moodSlider {
+    padding: 0;
+}
+
+.coach-message {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 0.75rem;
+    word-wrap: break-word;
+    box-shadow: var(--shadow-sm);
+    animation: slideUp 0.3s ease;
+}
+
+.coach-message.bot {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+    color: var(--text-primary);
+    border-left: 3px solid var(--primary);
+    text-align: left;
+}
+
+.coach-message.user {
+    background: linear-gradient(135deg, var(--secondary) 0%, rgba(139, 92, 246, 0.7) 100%);
+    color: white;
+    text-align: right;
+    margin-left: 2rem;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+<script>
+let selectedMood = 5;
+
+// Mood button selection
+document.querySelectorAll('.mood-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMood = parseInt(btn.dataset.mood);
+        document.getElementById('moodSlider').value = selectedMood;
+        document.getElementById('moodScore').textContent = selectedMood;
+    });
+});
+
+// Slider
+document.getElementById('moodSlider').addEventListener('input', (e) => {
+    selectedMood = parseInt(e.target.value);
+    document.getElementById('moodScore').textContent = selectedMood;
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+        if (parseInt(btn.dataset.mood) === selectedMood) {
+            btn.classList.add('selected');
+        } else {
+            btn.classList.remove('selected');
+        }
+    });
+});
+
+// Form submission
+document.getElementById('moodForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    document.getElementById('errorMessage').style.display = 'none';
+    
+    try {
+        const response = await fetch('{{ url_for("mood_tracker.add_mood") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                mood_score: selectedMood,
+                note: document.getElementById('note').value 
+            })
+        });
+        
+        if (response.ok) {
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('moodForm').reset();
+            document.getElementById('moodSlider').value = 5;
+            document.getElementById('moodScore').textContent = 5;
+            selectedMood = 5;
+            document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('selected'));
+            
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 3000);
+            
+            loadTodayMoods();
+        } else {
+            const data = await response.json();
+            document.getElementById('errorMessage').textContent = data.error || 'Failed to save mood';
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+    } catch (error) {
+        document.getElementById('errorMessage').textContent = 'Network error. Please try again.';
+        document.getElementById('errorMessage').style.display = 'block';
+    }
+});
+
+async function loadTodayMoods() {
+    try {
+        const response = await fetch('{{ url_for("mood_tracker.get_moods") }}');
+        const data = await response.json();
+        
+        const today = new Date().toDateString();
+        const todayMoods = data.moods.filter(m => new Date(m.timestamp).toDateString() === today);
+        
+        const moodList = document.getElementById('todayMoods');
+        if (todayMoods.length > 0) {
+            moodList.innerHTML = todayMoods.map(mood => {
+                const time = new Date(mood.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                const moodEmoji = mood.score >= 7 ? '😊' : mood.score >= 4 ? '😐' : '😔';
+                return `
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-size: 1.8rem; margin-right: 0.75rem;">${moodEmoji}</span>
+                            <span style="color: var(--text-primary); font-weight: 500;">Mood Score:</span>
+                            <strong style="color: var(--primary); font-size: 1.1rem;">${mood.score}/10</strong>
+                        </div>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">${time}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+    } catch (error) {
+        console.error('Error loading today moods:', error);
+    }
+}
+
+loadTodayMoods();
+setInterval(loadTodayMoods, 30000); // Refresh every 30 seconds
+
+// ==================== AI Mood Coach ====================
+const coachArea = document.getElementById('coachArea');
+const coachStart = document.getElementById('coachStart');
+
+const coachQuestions = [
+    {
+        id: 'sleep',
+        text: 'How was your sleep last night?',
+        options: [
+            { label: 'Great (7-9h)', delta: 2, tips: ['Maintain the same sleep window tonight.', 'Short gratitude journaling before bed.'] },
+            { label: 'Okay (5-7h)', delta: 0, tips: ['Skip caffeine after 3 PM.', '5-minute breathwork before bed (box breathing).'] },
+            { label: 'Poor (<5h)', delta: -2, tips: ['10-minute nap + light walk later.', 'Warm turmeric milk before bed can help.'] }
+        ]
+    },
+    {
+        id: 'stress',
+        text: 'Stress level right now?',
+        options: [
+            { label: 'Low', delta: 2, tips: ['Keep a short to-do to stay organized.'] },
+            { label: 'Manageable', delta: 0, tips: ['Take 3 deep slow breaths now.', 'Stretch shoulders and neck for 1 minute.'] },
+            { label: 'High', delta: -2, tips: ['Try 4-7-8 breathing for 2 minutes.', 'Splash cool water on face; short walk.'] }
+        ]
+    },
+    {
+        id: 'energy',
+        text: 'Energy check?',
+        options: [
+            { label: 'Energized', delta: 2, tips: ['Channel it into a 10-minute workout.'] },
+            { label: 'Neutral', delta: 0, tips: ['Have some water; light fruit snack.'] },
+            { label: 'Drained', delta: -2, tips: ['5-minute sunlight exposure + hydration.', 'Slow neck rolls and shoulder shrugs.'] }
+        ]
+    },
+    {
+        id: 'mind',
+        text: 'Where is your mind at?',
+        options: [
+            { label: 'Calm', delta: 2, tips: ['Keep this state with a short mindful walk.'] },
+            { label: 'Busy', delta: -1, tips: ['Do a brain dump on paper for 3 minutes.'] },
+            { label: 'Worried', delta: -2, tips: ['Write one worry and one small action for it.', 'Sip warm tulsi/mint tea for calming.'] }
+        ]
+    },
+    {
+        id: 'body',
+        text: 'Body feeling?',
+        options: [
+            { label: 'Light/relaxed', delta: 2, tips: ['Maintain posture breaks every hour.'] },
+            { label: 'Tense', delta: -1, tips: ['Try cat-cow stretch for 1 minute.', 'Roll shoulders + wrist circles.'] },
+            { label: 'Heavy', delta: -2, tips: ['2-minute brisk walk or marching in place.', 'Drink warm water with a pinch of ginger.'] }
+        ]
+    }
+];
+
+let coachState = {
+    idx: 0,
+    score: 5,
+    tips: [],
+    running: false
+};
+
+function appendCoachMessage(text, role = 'bot') {
+    const wrapper = document.createElement('div');
+    wrapper.className = `coach-message ${role}`;
+    wrapper.innerHTML = text;
+    coachArea.appendChild(wrapper);
+    coachArea.scrollTop = coachArea.scrollHeight;
+}
+
+function renderOptions(options) {
+    const row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.flexWrap = 'wrap';
+    row.style.gap = '0.5rem';
+    row.style.marginTop = '0.75rem';
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-outline';
+        btn.style.padding = '0.5rem 0.85rem';
+        btn.style.fontSize = '0.9rem';
+        btn.textContent = opt.label;
+        btn.onclick = () => handleCoachAnswer(opt);
+        row.appendChild(btn);
+    });
+    coachArea.appendChild(row);
+    coachArea.scrollTop = coachArea.scrollHeight;
+}
+
+function askQuestion() {
+    const q = coachQuestions[coachState.idx];
+    if (!q) return;
+    appendCoachMessage(q.text, 'bot');
+    renderOptions(q.options);
+}
+
+async function handleCoachAnswer(option) {
+    appendCoachMessage(option.label, 'user');
+    coachState.score += option.delta;
+    coachState.tips.push(...option.tips);
+    coachState.idx += 1;
+
+    if (coachState.idx >= coachQuestions.length) {
+        finishCoach();
+        return;
+    }
+    setTimeout(askQuestion, 500);
+}
+
+async function finishCoach() {
+    const moodScore = Math.min(10, Math.max(1, coachState.score));
+    const summaryTips = Array.from(new Set(coachState.tips)).slice(0, 6);
+    
+    appendCoachMessage(`📈 I estimate your current mood around <strong style="color: var(--primary);">${moodScore}/10</strong>.`, 'bot');
+    
+    if (summaryTips.length) {
+        appendCoachMessage(`✨ <strong>Quick Tips:</strong><ul style="margin: 0.5rem 0 0; padding-left: 1.5rem;">${summaryTips.map(t => `<li style="margin: 0.35rem 0;">${t}</li>`).join('')}</ul>`, 'bot');
+    }
+
+    // Auto-log the estimated mood
+    try {
+        await fetch('{{ url_for("mood_tracker.add_mood") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mood_score: Math.round(moodScore), note: 'AI coach entry' })
+        });
+        loadTodayMoods();
+    } catch (err) {
+        console.error('Failed to auto-log mood from coach', err);
+    }
+    coachState.running = false;
+}
+
+coachStart.addEventListener('click', () => {
+    coachArea.innerHTML = '';
+    coachState = { idx: 0, score: 5, tips: [], running: true };
+    appendCoachMessage('👋 Hi! I will ask 5 quick questions and suggest mood-friendly tips. Ready?', 'bot');
+    setTimeout(askQuestion, 500);
+});
+</script>
+{% endblock %}
